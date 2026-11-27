@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoQuiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M10 2s-7 3.5-7 9a7 7 0 0 0 14 0c0-5.5-7-9-7-9Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M10 18v-8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M10 13c0 0-3-3-3-4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/>
+          <path d="M10 11c0 0 2.5-1.5 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/>
+        </svg>
+        EcoQuiz
+      </a>
+    </div>
+  </header>
+
+  <main>
+
+    <section id="setup">
+      <h1 class="setup-title">Build a quiz</h1>
+
+      <form id="quiz-form" novalidate>
+
+        <div class="field">
+          <label for="topic">Topic</label>
+          <div class="select-wrap">
+            <select id="topic">
+              {% for t in topics %}<option>{{ t }}</option>{% endfor %}
+              <option value="__custom">Custom topic…</option>
+            </select>
+          </div>
+          <input id="custom-topic" type="text" maxlength="100"
+                 class="text-input" placeholder="e.g. Plastic pollution in oceans" hidden>
+        </div>
+
+        <div class="field">
+          <label>Difficulty</label>
+          <div class="seg">
+            {% for d in difficulties %}
+            <label class="seg-item">
+              <input type="radio" name="difficulty" value="{{ d }}" {% if d == 'medium' %}checked{% endif %}>
+              <span>{{ d|capitalize }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Question types</label>
+          <div class="checklist">
+            <label class="checkitem">
+              <input type="checkbox" name="types" value="mcq" checked>
+              <span class="cbox"></span>
+              <span>Multiple choice</span>
+            </label>
+            <label class="checkitem">
+              <input type="checkbox" name="types" value="true_false" checked>
+              <span class="cbox"></span>
+              <span>True / False</span>
+            </label>
+            <label class="checkitem">
+              <input type="checkbox" name="types" value="fill_blank" checked>
+              <span class="cbox"></span>
+              <span>Fill in the blank</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="num">Questions - <output id="num-out">5</output></label>
+          <input id="num" type="range" min="3" max="20" value="5">
+          <div class="range-ends"><span>3</span><span>20</span></div>
+        </div>
+
+        <hr class="rule">
+
+        <label class="checkitem checkitem--inline">
+          <input type="checkbox" id="force">
+          <span class="cbox"></span>
+          <span>Regenerate with AI <span class="hint">- skip saved questions</span></span>
+        </label>
+
+        <div class="form-foot">
+          <button type="submit" id="generate-btn">Generate quiz</button>
+          <p id="setup-error" class="err" hidden></p>
+        </div>
+
+      </form>
+    </section>
+
+    <section id="loading" hidden>
+      <div class="loading-wrap">
+        <div class="spinner"></div>
+        <p>Generating questions…</p>
+      </div>
+    </section>
+
+    <section id="quiz" hidden>
+      <div class="quiz-top">
+        <h2 id="quiz-title"></h2>
+        <p id="quiz-meta" class="quiz-meta"></p>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <form id="answers-form">
+        <div id="questions"></div>
+        <div class="quiz-foot">
+          <button type="submit" class="btn-submit">Submit answers</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="result" hidden>
+      <div class="result-row">
+        <div class="result-score">
+          <span id="score" class="result-fraction"></span>
+          <span id="score-pct" class="result-pct"></span>
+        </div>
+        <p id="score-msg" class="result-msg"></p>
+        <button id="retry-btn" class="btn-ghost">New quiz</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
